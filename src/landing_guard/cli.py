@@ -6,6 +6,8 @@ from pathlib import Path
 import os
 from landing_guard.config import load_config, ConfigError
 from landing_guard.scanner import scan
+from landing_guard.validators import validate_name
+from landing_guard.models import FileStatus
 
 logger = logging.getLogger(__name__)
 
@@ -30,13 +32,21 @@ def cmd_run(args) -> int:
     
     logger.debug("datasets carregados: %s", config.datasets)
     
-    scanned = scan(args.source)
+    scanned = list(scan(args.source))
     mbs = total = 0
     for item in scanned:
         mbs += item.size_bytes
         total += 1
         
     logger.info("Encontrados %s arquivos (%.2f MB) em %s", total, mbs / (1024 ** 2), args.source)
+    
+    for item in scanned:
+        validated_item = validate_name(item, config.datasets)
+        if validated_item.status == FileStatus.OK:
+            logger.info("%s → %s %s", item.relative_path, validated_item.dataset, validated_item.partition_date)
+        else:
+            logger.warning("%s → quarentena: %s", item.relative_path, validated_item.reason)
+
     return EXIT_OK
 
 def cmd_status(args) -> int:
