@@ -1,0 +1,19 @@
+[settings]
+quarantine_dir = "_quarantine"
+state_file = "_state/processed.json"
+manifest_dir = "_manifests"
+
+[datasets.vendas]
+pattern = '^vendas_(?P<dt>\d{4}-\d{2}-\d{2})\.csv(\.gz)?$'
+format = "csv"
+required_columns = ["id_venda", "data", "sku", "quantidade", "valor"]
+
+[datasets.clientes]
+pattern = '^clientes_(?P<dt>\d{4}-\d{2}-\d{2})\.json$'
+format = "json"
+required_keys = ["id_cliente", "nome", "email"]
+
+[datasets.estoque]
+pattern = '^estoque_(?P<dt>\d{4}-\d{2}-\d{2})\.csv(\.gz)?$'
+format = "csv"
+required_columns = ["sku", "quantidade", "deposito"]
