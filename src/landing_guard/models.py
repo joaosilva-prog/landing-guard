@@ -1,6 +1,8 @@
 """Estruturas de dados do landing-guard."""
 
 from dataclasses import dataclass
+from pathlib import Path
+from datetime import datetime
 import re
 
 @dataclass(frozen=True)
@@ -20,3 +22,10 @@ class DatasetConfig:
 class AppConfig:
     settings: Settings
     datasets: dict[str, DatasetConfig]
+
+@dataclass(frozen=True)
+class DiscoveredFile:
+    path: Path
+    relative_path: Path
+    size_bytes: int
+    modified_at: datetime

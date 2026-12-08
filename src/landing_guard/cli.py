@@ -5,6 +5,7 @@ import logging
 from pathlib import Path
 import os
 from landing_guard.config import load_config, ConfigError
+from landing_guard.scanner import scan
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +29,14 @@ def cmd_run(args) -> int:
         return EXIT_USAGE
     
     logger.debug("datasets carregados: %s", config.datasets)
+    
+    scanned = scan(args.source)
+    mbs = total = 0
+    for item in scanned:
+        mbs += item.size_bytes
+        total += 1
+        
+    logger.info("Encontrados %s arquivos (%.2f MB) em %s", total, mbs / (1024 ** 2), args.source)
     return EXIT_OK
 
 def cmd_status(args) -> int:
